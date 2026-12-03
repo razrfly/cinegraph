@@ -294,40 +294,22 @@ defmodule CinegraphWeb.NeutralV2Components do
     """
   end
 
-  @doc "Brand mark — ink rounded square + 4-node graph SVG + Cinegraph wordmark."
+  @doc """
+  Brand — the Cinegraph logo ("Letterbox", see /brand), linking home. `size` is the old
+  icon size; the wordmark is drawn about a third taller so its x-height matches.
+  """
   attr :size, :integer, default: 18
+  attr :id, :string, default: "cg-nav-logo"
 
   def n_brand(assigns) do
     ~H"""
-    <div class="inline-flex items-center gap-2">
-      <svg
-        width={@size}
-        height={@size}
-        viewBox="0 0 24 24"
-        class="shrink-0"
-        aria-hidden="true"
-      >
-        <rect x="2" y="2" width="20" height="20" rx="4" class="fill-mist-950 dark:fill-mist-600" />
-        <path
-          d="M7 12 L11 8 L15 14 L17 11"
-          fill="none"
-          stroke="#fff"
-          stroke-width="1.6"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-        <circle cx="7" cy="12" r="1.4" fill="#fff" />
-        <circle cx="11" cy="8" r="1.4" fill="#fff" />
-        <circle cx="15" cy="14" r="1.4" fill="#fff" />
-        <circle cx="17" cy="11" r="1.4" fill="#fff" />
-      </svg>
-      <span
-        class="font-semibold tracking-[-.018em] text-mist-950 dark:text-white"
-        style={"font-size: #{@size - 2}px"}
-      >
-        Cinegraph
-      </span>
-    </div>
+    <a
+      href="/"
+      aria-label="Cinegraph home"
+      class="inline-flex shrink-0 items-center text-mist-950 dark:text-white"
+    >
+      <CinegraphWeb.BrandLogo.logo id={@id} style={"height: #{round(@size * 1.35)}px"} />
+    </a>
     """
   end
 
@@ -739,11 +721,16 @@ defmodule CinegraphWeb.NeutralV2Components do
   # ──────────────────────────────────────────────────────────────────
 
   @doc """
-  Film card — 2:3 poster + corner badges + title/year + director/delta meta.
+  Film card — 2:3 poster + title with the year as a small superscript, the score beside
+  the title, then director/delta meta.
 
-  When `film.lens_key` is set, the score badge renders as an indigo→purple gradient
-  pill (e.g. `🎯 84%` or `🎯 8.4`) instead of the neutral white pill, and an optional
-  row of small lens-component chips renders below the director line.
+  When `film.lens_key` is set, the score renders as an indigo→purple gradient pill on
+  the poster (e.g. `🎯 84%` or `🎯 8.4`) instead, and an optional row of small
+  lens-component chips renders below the director line.
+
+  When `film.lens_count` is set, the evidence behind the score shows as six ticks
+  (`n_lens_ticks`), with `film.reason` as their tooltip; otherwise `film.reason` shows
+  as a line of text.
   """
   attr :film, :map, required: true
   attr :rank, :integer, default: nil
@@ -769,7 +756,7 @@ defmodule CinegraphWeb.NeutralV2Components do
 
     ~H"""
     <a href={@href} class="block no-underline text-inherit">
-      <div class="relative aspect-[2/3] rounded-[6px] overflow-hidden bg-mist-100 dark:bg-mist-800 border border-mist-950/10 dark:border-white/10">
+      <div class="relative aspect-[2/3] rounded-[8px] overflow-hidden bg-mist-200 dark:bg-mist-800 ring-1 ring-inset ring-black/[0.06] dark:ring-white/10">
         <img
           :if={@poster}
           src={@poster}
@@ -796,13 +783,6 @@ defmodule CinegraphWeb.NeutralV2Components do
             >
               🎯 {@score}
             </div>
-          <% @show_score && @score -> %>
-            <div
-              title={@score_tooltip}
-              class="absolute top-2 right-2 px-[7px] py-[3px] bg-white/[0.92] text-mist-950 text-[11px] font-bold rounded-[4px] tabular-nums tracking-[-.01em]"
-            >
-              {@score}
-            </div>
           <% true -> %>
         <% end %>
         <span
@@ -813,14 +793,27 @@ defmodule CinegraphWeb.NeutralV2Components do
         </span>
       </div>
       <div class="pt-[10px]">
-        <div class="flex items-baseline justify-between gap-2">
-          <div class="text-[13.5px] font-semibold text-mist-950 dark:text-white tracking-[-.005em] leading-[1.25] whitespace-nowrap overflow-hidden text-ellipsis flex-1 min-w-0">
-            {@film.title}
+        <div class="flex items-baseline justify-between gap-3">
+          <div class="line-clamp-2 flex-1 min-w-0 text-[13.5px] font-semibold text-mist-950 dark:text-white tracking-[-.005em] leading-[1.3]">
+            {@film.title}<sup
+              :if={@film[:year]}
+              class="ml-[3px] top-[-.45em] font-mono text-[10px] font-normal tracking-normal text-mist-500 dark:text-mist-400"
+            >{@film.year}</sup>
           </div>
-          <div class="text-[12px] text-mist-500 dark:text-mist-400 tabular-nums shrink-0">
-            {@film.year}
+          <div
+            :if={@show_score && @score && !@lens_key}
+            title={@score_tooltip}
+            class="shrink-0 text-[17px] font-semibold leading-none tabular-nums tracking-[-.02em] text-mist-950 dark:text-white"
+          >
+            {@score}
           </div>
         </div>
+        <.n_lens_ticks
+          :if={!@compact && @film[:lens_count]}
+          count={@film.lens_count}
+          label={@film[:reason]}
+          class="mt-[7px]"
+        />
         <div
           :if={!@compact && (@film[:dir] || Map.has_key?(@film, :delta))}
           class="flex items-center gap-2 mt-[5px] text-[11.5px] text-mist-700 dark:text-mist-300"
@@ -846,8 +839,8 @@ defmodule CinegraphWeb.NeutralV2Components do
           </span>
         </div>
         <div
-          :if={!@compact && @film[:reason]}
-          class="mt-[5px] pl-2 border-l-2 border-mist-950/30 dark:border-white/30 italic text-[11px] text-mist-500 dark:text-mist-400 truncate"
+          :if={!@compact && @film[:reason] && !@film[:lens_count]}
+          class="mt-[5px] pl-2 border-l-2 border-mist-300 dark:border-white/30 italic text-[11px] text-mist-500 dark:text-mist-400 truncate"
         >
           {@film.reason}
         </div>
@@ -1326,6 +1319,42 @@ defmodule CinegraphWeb.NeutralV2Components do
   # ──────────────────────────────────────────────────────────────────
 
   @doc """
+  Lens ticks — how many of the six evidence lenses a score stands on, as six small
+  ticks (filled for each lens with data) and a `4/6` count. `label` is the tooltip and
+  the screen-reader text, e.g. "Medium confidence · 4 of 6 evidence lenses".
+  """
+  attr :count, :integer, required: true
+  attr :total, :integer, default: 6
+  attr :label, :string, default: nil
+  attr :class, :any, default: nil
+
+  def n_lens_ticks(assigns) do
+    ~H"""
+    <div class={["flex items-center gap-[3px]", @class]} title={@label}>
+      <span
+        :for={i <- 1..@total}
+        aria-hidden="true"
+        class={[
+          "h-1 w-3.5 rounded-full",
+          if(i <= @count,
+            do: "bg-mist-950 dark:bg-white",
+            else: "ring-1 ring-inset ring-mist-400 dark:ring-mist-600"
+          )
+        ]}
+      >
+      </span>
+      <span
+        aria-hidden="true"
+        class="ml-1.5 font-mono text-[11px] tabular-nums text-mist-500 dark:text-mist-400"
+      >
+        {@count}/{@total}
+      </span>
+      <span class="sr-only">{@label || "#{@count} of #{@total} evidence lenses"}</span>
+    </div>
+    """
+  end
+
+  @doc """
   Score panel — 6-lens horizontal bar chart + overall + disparity badge.
 
   `:scores` is a map with lens keys (`:mob`, `:critics`, `:festival_recognition`,
@@ -1349,7 +1378,7 @@ defmodule CinegraphWeb.NeutralV2Components do
 
   def n_score_panel(assigns) do
     ~H"""
-    <div class="bg-mist-50 dark:bg-mist-900 border border-mist-950/10 dark:border-white/10 rounded-[10px] p-6 lg:p-8">
+    <div class="bg-mist-50 dark:bg-mist-900 border border-mist-200 dark:border-white/10 rounded-[16px] p-6 lg:p-8">
       <div class="flex items-start justify-between gap-6 flex-wrap mb-6">
         <div>
           <.n_eyebrow>Cinegraph score</.n_eyebrow>
@@ -1365,12 +1394,13 @@ defmodule CinegraphWeb.NeutralV2Components do
               Not enough evidence yet
             </div>
           <% end %>
-          <div :if={@scoreability} class="mt-2 flex items-center gap-2 flex-wrap">
-            <span class="inline-flex items-center rounded-md border border-mist-950/10 dark:border-white/10 bg-white dark:bg-mist-800 px-2 py-1 text-[11.5px] font-semibold text-mist-800 dark:text-mist-200">
+          <div :if={@scoreability} class="mt-3 flex items-center gap-3 flex-wrap">
+            <.n_lens_ticks
+              count={Scoreability.present_lens_count(@scoreability)}
+              label={Scoreability.lens_summary(@scoreability)}
+            />
+            <span class="text-[12.5px] font-semibold text-mist-800 dark:text-mist-200">
               {Scoreability.confidence_badge(@scoreability)}
-            </span>
-            <span class="text-[12.5px] text-mist-700 dark:text-mist-300">
-              {Scoreability.lens_summary(@scoreability)}
             </span>
           </div>
           <p
@@ -1385,44 +1415,6 @@ defmodule CinegraphWeb.NeutralV2Components do
             </span>
             <span :if={@disparity_summary} class="text-[12.5px] text-mist-700 dark:text-mist-300">
               — {@disparity_summary}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div
-        :if={
-          @scoreability &&
-            (Scoreability.present_lens_labels(@scoreability) != [] ||
-               Scoreability.missing_lens_labels(@scoreability) != [])
-        }
-        class="mb-5 grid grid-cols-1 md:grid-cols-2 gap-3 text-[11.5px]"
-      >
-        <div>
-          <div class="mb-1 font-semibold text-mist-950 dark:text-white">Available evidence</div>
-          <div class="flex flex-wrap gap-1.5">
-            <span
-              :for={
-                lens <-
-                  Scoreability.human_lens_labels(Scoreability.present_lens_labels(@scoreability))
-              }
-              class="rounded-md border border-mist-950/10 dark:border-white/10 bg-white dark:bg-mist-800 px-2 py-1 text-mist-800 dark:text-mist-200"
-            >
-              {lens}
-            </span>
-          </div>
-        </div>
-        <div>
-          <div class="mb-1 font-semibold text-mist-950 dark:text-white">Missing evidence</div>
-          <div class="flex flex-wrap gap-1.5">
-            <span
-              :for={
-                lens <-
-                  Scoreability.human_lens_labels(Scoreability.missing_lens_labels(@scoreability))
-              }
-              class="rounded-md border border-mist-950/10 dark:border-white/10 bg-mist-100 dark:bg-mist-800 px-2 py-1 text-mist-600 dark:text-mist-400"
-            >
-              {lens}
             </span>
           </div>
         </div>
@@ -1537,24 +1529,27 @@ defmodule CinegraphWeb.NeutralV2Components do
               else: "text-mist-950 dark:text-white"
             )
           ]}>
-            {if @missing, do: "No data", else: format_score(@val)}
+            <span :if={@missing} aria-hidden="true">–</span>
+            <span :if={@missing} class="sr-only">No data</span>
+            <span :if={!@missing}>{format_score(@val)}</span>
           </span>
           <span :if={@weight} class="text-[10px] text-mist-500 dark:text-mist-400 tabular-nums">
             {@weight}%
           </span>
         </div>
       </div>
-      <div class="h-[5px] w-full bg-mist-950/[0.05] dark:bg-white/10 rounded-full overflow-hidden">
-        <div
-          class={
-            if(@missing,
-              do: "h-full bg-mist-950/[0.12] dark:bg-white/20",
-              else: "h-full bg-mist-950 dark:bg-white"
-            )
-          }
-          style={"width: #{@pct}%"}
-        >
-        </div>
+      <%!-- A lens with no data is hatched rather than an empty bar, so "no evidence" never reads as "scored zero" --%>
+      <div
+        :if={@missing}
+        title="No data for this lens"
+        class="h-[6px] w-full rounded-full text-mist-300 dark:text-mist-700 [background:repeating-linear-gradient(-45deg,currentColor_0_2px,transparent_2px_5px)]"
+      >
+      </div>
+      <div
+        :if={!@missing}
+        class="h-[6px] w-full bg-mist-200 dark:bg-mist-800 rounded-full overflow-hidden"
+      >
+        <div class="h-full bg-mist-950 dark:bg-white" style={"width: #{@pct}%"}></div>
       </div>
     </div>
     """

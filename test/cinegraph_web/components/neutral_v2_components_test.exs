@@ -36,14 +36,31 @@ defmodule CinegraphWeb.NeutralV2ComponentsTest do
       refute text =~ "—"
     end
 
-    test "renders missing lenses as neutral no-data rows" do
+    test "renders missing lenses as hatched no-data rows, never as a zero" do
       html = render_component(&n_score_bar/1, label: "Box Office", value: 0, missing: true)
       text = html |> Floki.parse_document!() |> Floki.text()
 
       assert text =~ "No data"
       refute text =~ "0.0"
-      assert html =~ ~s(style="width: 0%")
-      assert html =~ "bg-mist-950/[0.12]"
+      refute html =~ ~s(style="width: 0%")
+      assert html =~ "repeating-linear-gradient"
+    end
+  end
+
+  describe "n_lens_ticks/1" do
+    test "fills one tick per lens with data and says the count" do
+      html =
+        render_component(&n_lens_ticks/1,
+          count: 4,
+          label: "Medium confidence · 4 of 6 evidence lenses"
+        )
+
+      doc = Floki.parse_document!(html)
+
+      assert length(Floki.find(doc, "span.bg-mist-950")) == 4
+      assert length(Floki.find(doc, "span.ring-mist-400")) == 2
+      assert Floki.text(doc) =~ "4/6"
+      assert Floki.text(doc) =~ "Medium confidence · 4 of 6 evidence lenses"
     end
   end
 

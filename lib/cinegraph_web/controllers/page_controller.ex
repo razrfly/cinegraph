@@ -24,4 +24,22 @@ defmodule CinegraphWeb.PageController do
   def manifesto(conn, _params) do
     conn |> put_root_layout(false) |> render(:manifesto, layout: false)
   end
+
+  @doc """
+  The brand page: the Letterbox logo with downloads, the rules for using it, and the palette and type, read from
+  the site's own Tailwind config (`CinegraphWeb.BrandPalette`). Uses the v2 (Oatmeal) layout like the film pages.
+  """
+  def brand(conn, _params) do
+    conn
+    |> put_root_layout(html: {CinegraphWeb.Layouts, :v2_root})
+    |> render(:brand,
+      layout: false,
+      active_nav: "Brand",
+      page_title: "Brand",
+      meta_description:
+        "The Cinegraph logo, its colours and type, with files to download and the rules for using them.",
+      mist: CinegraphWeb.BrandPalette.mist(),
+      lamp: CinegraphWeb.BrandPalette.lamp()
+    )
+  end
 end

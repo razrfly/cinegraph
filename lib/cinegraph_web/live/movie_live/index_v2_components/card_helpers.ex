@@ -58,6 +58,7 @@ defmodule CinegraphWeb.MovieLive.IndexV2Components.CardHelpers do
       lens_key: active_lens_key,
       lens_components: lens_components,
       reason: reason,
+      lens_count: lens_count(movie),
       poster_url: tmdb_poster_url(movie.poster_path, "w500"),
       href: movie_href(movie),
       cert_label: movie.cert_label
@@ -130,6 +131,14 @@ defmodule CinegraphWeb.MovieLive.IndexV2Components.CardHelpers do
           _ ->
             "Not enough evidence yet"
         end
+    end
+  end
+
+  # How many of the six evidence lenses the score stands on; nil when scoreability isn't loaded.
+  defp lens_count(movie) do
+    case loaded_scoreability(movie) do
+      nil -> nil
+      scoreability -> Scoreability.present_lens_count(scoreability)
     end
   end
 

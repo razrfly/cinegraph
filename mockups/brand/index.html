@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinegraph · logo and refresh directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+<script src="logos.js"></script>
+<style>
+  /* The live site's Oatmeal "mist" scale, plus cg.amber as the one accent. */
+  :root {
+    --mist-50: oklch(98.7% 0.002 197.1); --mist-100: oklch(96.3% 0.002 197.1); --mist-200: oklch(92.5% 0.005 214.3);
+    --mist-300: oklch(87.2% 0.007 219.6); --mist-400: oklch(72.3% 0.014 214.4); --mist-500: oklch(56% 0.021 213.5);
+    --mist-600: oklch(45% 0.017 213.2); --mist-700: oklch(37.8% 0.015 216); --mist-800: oklch(27.5% 0.011 216.9);
+    --mist-900: oklch(21.8% 0.008 223.9); --mist-950: oklch(14.8% 0.004 228.8);
+    --amber: #a36a1d; --amber-light: #e0a458;
+    --accent: var(--amber);
+    --sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --serif: "Instrument Serif", ui-serif, Georgia, serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--mist-100); color: var(--mist-950); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+  .dark { background: var(--mist-950); color: var(--mist-100); --accent: var(--amber-light); }
+  .serif { font-family: var(--serif); font-style: italic; font-weight: 400; }
+  .mono { font-family: var(--mono); font-size: 12px; letter-spacing: .02em; }
+  .muted { color: var(--mist-500); }
+  .dark .muted { color: var(--mist-400); }
+  svg.logo { display: block; height: 100%; width: auto; overflow: visible; }
+  svg.logo .accent { fill: var(--accent); }
+
+  /* page chrome */
+  .top { padding: 64px 0 40px; border-bottom: 1px solid var(--mist-300); }
+  .eyebrow { font: 500 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--mist-500); }
+  h1 { font: 600 clamp(40px, 5vw, 64px)/1.02 var(--sans); letter-spacing: -.03em; margin: 16px 0 16px; max-width: 16ch; }
+  h1 .serif, h2 .serif { letter-spacing: -.01em; }
+  .lead { font-size: 18px; color: var(--mist-700); max-width: 62ch; margin: 0; }
+  section.part { padding: 72px 0; border-bottom: 1px solid var(--mist-300); }
+  h2 { font: 600 36px/1.1 var(--sans); letter-spacing: -.025em; margin: 10px 0 8px; }
+  .part > .wrap > p { color: var(--mist-700); max-width: 64ch; margin: 0 0 40px; }
+
+  /* logo directions */
+  .dir { display: grid; grid-template-columns: 260px 1fr; gap: 32px; padding: 36px 0; border-top: 1px solid var(--mist-300); }
+  .dir h3 { font: 600 22px/1.2 var(--sans); margin: 6px 0 8px; letter-spacing: -.015em; }
+  .dir p { margin: 0; color: var(--mist-700); }
+  .boards { display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: auto auto; gap: 12px; }
+  .board { border-radius: 16px; background: var(--mist-50); border: 1px solid var(--mist-200); display: flex; align-items: center; justify-content: center; min-height: 190px; padding: 28px; }
+  .board.dark { background: var(--mist-950); border-color: var(--mist-900); }
+  .board .lk { height: 84px; max-width: 92%; }
+  .board.small .lk { height: 40px; }
+  .sizes { display: flex; align-items: end; gap: 22px; }
+  .sizes .m { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .sizes .m span { font: 11px var(--mono); color: var(--mist-500); }
+  .tile { width: 72px; height: 72px; border-radius: 18px; background: var(--mist-950); color: var(--mist-100); display: grid; place-items: center; --accent: var(--amber-light); }
+  .tile svg { height: 44px; }
+  .navstrip { grid-column: 1 / -1; white-space: nowrap; overflow: hidden; border-radius: 14px; background: var(--mist-100); border: 1px solid var(--mist-200); padding: 0 22px; height: 64px; display: flex; align-items: center; gap: 28px; font-size: 14px; color: var(--mist-700); }
+  .navstrip .lk { height: 26px; color: var(--mist-950); }
+  .navstrip .sp { flex: 1; }
+  .pill { background: var(--mist-950); color: var(--mist-50); border-radius: 999px; padding: 8px 16px; font-weight: 500; font-size: 14px; }
+  .dark .pill { background: var(--mist-50); color: var(--mist-950); }
+
+  /* picker */
+  .picker { position: sticky; top: 0; z-index: 10; background: color-mix(in oklch, var(--mist-100) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--mist-300); }
+  .picker .wrap { display: flex; align-items: center; gap: 10px; height: 56px; font-size: 14px; }
+  .picker button { font: inherit; border: 1px solid var(--mist-300); background: var(--mist-50); border-radius: 999px; padding: 6px 14px; cursor: pointer; color: var(--mist-800); }
+  .picker button[aria-pressed="true"] { background: var(--mist-950); color: var(--mist-50); border-color: var(--mist-950); }
+
+  /* refresh mockups: a browser frame */
+  .frame { border-radius: 18px; overflow: hidden; border: 1px solid var(--mist-300); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .25); margin: 0 0 28px; }
+  .frame.dark { border-color: var(--mist-800); }
+  .site-nav { white-space: nowrap; display: flex; align-items: center; gap: 26px; padding: 0 32px; height: 68px; font-size: 14px; }
+  .site-nav .lk { height: 26px; }
+  .site-nav .links { display: flex; gap: 22px; color: var(--mist-600); }
+  .dark .site-nav .links { color: var(--mist-400); }
+  .site-nav .links b { color: var(--mist-950); font-weight: 500; }
+  .dark .site-nav .links b { color: var(--mist-50); }
+  .site-nav .sp { flex: 1; }
+  .search { border: 1px solid var(--mist-300); border-radius: 999px; padding: 7px 14px; width: 220px; color: var(--mist-500); font-size: 13px; }
+  .dark .search { border-color: var(--mist-800); }
+  .label { position: absolute; }
+  .note { font: 12px/1.5 var(--mono); color: var(--mist-500); margin: -14px 0 28px; }
+  .note b { color: var(--mist-800); font-weight: 500; }
+
+  /* A · Sharpened */
+  .a-head { padding: 48px 32px 28px; display: flex; align-items: end; justify-content: space-between; gap: 24px; }
+  .a-head h4 { font: 600 52px/1 var(--sans); letter-spacing: -.035em; margin: 0; }
+  .chips { display: flex; gap: 8px; padding: 0 32px 28px; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--mist-300); border-radius: 999px; padding: 6px 13px; font-size: 13px; color: var(--mist-700); background: var(--mist-50); }
+  .chip.on { background: var(--mist-950); color: var(--mist-50); border-color: var(--mist-950); }
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; padding: 0 32px 40px; }
+  .card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: 10px; display: block; background: var(--mist-200); }
+  .card .t { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 10px; }
+  .card .t b { font-weight: 600; font-size: 14px; line-height: 1.25; }
+  .card .t sup { font: 10px var(--mono); color: var(--mist-500); margin-left: 3px; }
+  .score { font: 600 18px/1 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .lenses { display: flex; gap: 3px; margin-top: 8px; align-items: center; }
+  .lenses i { width: 14px; height: 4px; border-radius: 2px; background: var(--mist-950); }
+  .lenses i.off { background: transparent; box-shadow: inset 0 0 0 1px var(--mist-400); }
+  .dark .lenses i { background: var(--mist-100); }
+  .lenses span { font: 11px var(--mono); color: var(--mist-500); margin-left: 6px; }
+
+  .a-film { display: grid; grid-template-columns: 260px 1fr 380px; gap: 40px; padding: 48px 32px; border-top: 1px solid var(--mist-200); }
+  .a-film img { width: 100%; border-radius: 12px; display: block; }
+  .a-film h4 { font: 400 60px/1 var(--serif); font-style: italic; margin: 10px 0 6px; letter-spacing: -.01em; }
+  .a-film .tag { font: 400 22px/1.3 var(--serif); font-style: italic; color: var(--mist-600); margin: 0 0 18px; }
+  .a-film .meta { color: var(--mist-700); font-size: 14px; }
+  .a-film .meta div { padding: 9px 0; border-top: 1px solid var(--mist-200); display: flex; gap: 16px; }
+  .a-film .meta div span:first-child { width: 96px; color: var(--mist-500); flex: none; }
+  .scorecard { background: var(--mist-50); border: 1px solid var(--mist-200); border-radius: 16px; padding: 24px; }
+  .big { font: 600 64px/1 var(--sans); letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+  .big small { font-size: 20px; color: var(--mist-500); letter-spacing: 0; font-weight: 500; }
+  .lensrow { display: grid; grid-template-columns: 110px 1fr 34px 34px; gap: 10px; align-items: center; font-size: 13px; padding: 7px 0; border-top: 1px solid var(--mist-200); }
+  .lensrow .bar { height: 6px; border-radius: 3px; background: var(--mist-200); overflow: hidden; }
+  .lensrow .bar i { display: block; height: 100%; background: var(--mist-950); }
+  .lensrow .bar.none { background: repeating-linear-gradient(-45deg, var(--mist-200) 0 3px, transparent 3px 6px); }
+  .lensrow .v { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
+  .lensrow .w { font: 11px var(--mono); color: var(--mist-500); text-align: right; }
+
+  /* B · Projection room */
+  .b-hero { position: relative; min-height: 520px; display: grid; grid-template-columns: 1fr 380px; gap: 48px; align-items: end; padding: 0 40px 44px; overflow: hidden; }
+  .b-hero .bg { position: absolute; inset: 0; background-size: cover; background-position: center 30%; }
+  .b-hero .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--mist-950) 0%, color-mix(in oklch, var(--mist-950) 70%, transparent) 45%, color-mix(in oklch, var(--mist-950) 30%, transparent) 100%), linear-gradient(0deg, var(--mist-950) 0%, transparent 55%); }
+  .b-hero > :not(.bg) { position: relative; }
+  .b-hero h4 { font: 400 104px/.92 var(--serif); font-style: italic; margin: 12px 0 14px; letter-spacing: -.02em; }
+  .b-hero .tag { font-size: 18px; color: var(--mist-300); margin: 0 0 20px; }
+  .b-hero .meta { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--mist-300); }
+  .b-hero .meta span { border: 1px solid color-mix(in oklch, var(--mist-100) 25%, transparent); border-radius: 999px; padding: 4px 11px; }
+  .stub { background: var(--mist-100); color: var(--mist-950); border-radius: 18px; position: relative; --accent: var(--amber); }
+  .stub .top { padding: 22px 24px 20px; border: 0; }
+  .stub .perf { height: 0; border-top: 2px dashed var(--mist-300); margin: 0 14px; position: relative; }
+  .stub .lenses i { background: var(--mist-950); }
+  .stub .lensrow { border-color: var(--mist-200); }
+  .stub .rows { padding: 12px 24px 20px; }
+  .stub .big { color: var(--amber); }
+  .stub .lensrow .bar i { background: var(--amber); }
+  .b-rail { padding: 36px 40px 44px; }
+  .b-rail h5 { font: 400 40px/1 var(--serif); font-style: italic; margin: 0 0 22px; display: flex; justify-content: space-between; align-items: baseline; }
+  .b-rail h5 a { font: 500 13px var(--sans); font-style: normal; color: var(--mist-400); text-decoration: none; }
+  .b-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
+  .b-grid .card { position: relative; }
+  .b-grid .card .badge { position: absolute; top: 8px; right: 8px; background: color-mix(in oklch, var(--mist-950) 80%, transparent); backdrop-filter: blur(6px); color: var(--amber-light); border-radius: 8px; padding: 5px 8px; font: 600 14px/1 var(--sans); font-variant-numeric: tabular-nums; }
+  .b-grid .card .t b { color: var(--mist-100); }
+  .dark .meta div { border-color: var(--mist-800); }
+
+  /* brand page sketch */
+  .bp { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .bp .cell { border-radius: 16px; border: 1px solid var(--mist-200); background: var(--mist-50); }
+  .bp .art { height: 150px; display: grid; place-items: center; border-radius: 16px 16px 0 0; }
+  .bp .art .lk { height: 30px; }
+  .bp .cap { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; font-size: 13px; border-top: 1px solid var(--mist-200); }
+  .bp .cap small { display: block; color: var(--mist-500); font: 11px var(--mono); }
+  .dl { border: 1px solid var(--mist-300); border-radius: 999px; padding: 4px 10px; font-size: 12px; }
+  .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 14px; }
+  .sw { border-radius: 14px; height: 96px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: end; font: 11px/1.4 var(--mono); }
+  .refs { columns: 2; gap: 40px; padding: 0; list-style: none; margin: 0; }
+  .refs li { break-inside: avoid; padding: 10px 0; border-top: 1px solid var(--mist-300); font-size: 14px; }
+  .refs li b { font-weight: 600; }
+  .refs li span { color: var(--mist-600); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">Cinegraph · brand · first directions · 2026-12-03</div>
+    <h1>A logo, <span class="serif">and a light refresh.</span></h1>
+    <p class="lead">Cinegraph already looks good: mist neutrals, Inter, Instrument Serif italic in the headings, black pill buttons. It has no logo, only a stock chart icon. Below are four logo directions where, as with razrfly’s Cut, the idea lives inside the letters rather than in an icon beside them, then two ways to refresh the movie pages around them, and a sketch of a brand page like razrfly’s.</p>
+  </div>
+</header>
+
+<div class="picker"><div class="wrap"><span class="muted">Show the mockups with</span><span id="pick"></span></div></div>
+
+<section class="part">
+  <div class="wrap">
+    <div class="eyebrow">(01) Logo</div>
+    <h2>Four directions, <span class="serif">all in the letters</span></h2>
+    <p>The best wordmarks on Mobbin put the idea in the type: Flim cuts a film frame into its letters, Siena frames a title between two rules, Structured and Telepathic set giant serifs like film credits. Each direction here is “cinegraph” outlined from the site’s own Inter Display or Instrument Serif and changed in one cinematic way. Ink follows the text colour, so all of them reverse on dark; the one amber light is the site’s own <code>cg.amber</code>, and in three of the four it is the dot of the i.</p>
+    <div id="dirs"></div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <div class="eyebrow">(02) Refresh</div>
+    <h2>Two ways to refresh, <span class="serif">same house</span></h2>
+    <p>Neither is a redesign. A keeps the light mist site and tightens the cards and the score; B makes the film page dark-first, like a screening room. Real films and figures from cinegraph.org today.</p>
+
+    <h3 class="eyebrow" style="margin:0 0 14px">A · Sharpened (light)</h3>
+    <div class="frame">
+      <nav class="site-nav" data-nav></nav>
+      <div class="a-head">
+        <div>
+          <div class="eyebrow">Movies</div>
+          <h4>Ranked by <span class="serif" style="font-weight:400">evidence.</span></h4>
+        </div>
+        <p class="muted" style="max-width:36ch;margin:0;font-size:14px">Every film scored across six lenses: audiences, critics, festivals, the canon, the people who made it and the box office.</p>
+      </div>
+      <div class="chips"><span class="chip on">Popular</span><span class="chip">Now showing</span><span class="chip">Highest scored</span><span class="chip">High confidence</span><span class="chip">2026</span><span class="chip">Genre ▾</span></div>
+      <div class="grid" id="a-grid"></div>
+      <div class="a-film">
+        <img src="https://image.tmdb.org/t/p/w500/5rhTDKUhPYvpdQIijFIs5VoWsON.jpg" alt="The Odyssey poster">
+        <div>
+          <div class="eyebrow">2026 · 2h 53m · R</div>
+          <h4>The Odyssey</h4>
+          <p class="tag">“Defy the gods.”</p>
+          <div class="meta">
+            <div><span>Directed by</span><span>Christopher Nolan</span></div>
+            <div><span>Starring</span><span>Matt Damon, Tom Holland, Anne Hathaway, Robert Pattinson +91</span></div>
+            <div><span>TMDb</span><span>8.0</span></div>
+          </div>
+        </div>
+        <div class="scorecard" id="a-score"></div>
+      </div>
+    </div>
+    <p class="note"><b>Changes:</b> the logo in the nav · “Medium confidence · 4 of 6 evidence lenses” becomes six ticks · the year as a small mono superscript (A24’s film index) · serif title on the film page (Literal’s book page) · missing lenses hatched instead of “No data”.</p>
+
+    <h3 class="eyebrow" style="margin:28px 0 14px">B · Projection room (dark)</h3>
+    <div class="frame dark">
+      <div class="dark">
+        <nav class="site-nav" data-nav></nav>
+        <div class="b-hero">
+          <div class="bg" style="background-image:url(https://image.tmdb.org/t/p/w1280/twiVn9oFXOVR0uoYgawyEBlnFu8.jpg)"></div>
+          <div>
+            <div class="eyebrow" style="color:var(--mist-400)">← All movies</div>
+            <h4>The Odyssey</h4>
+            <p class="tag">Odysseus, the legendary King of Ithaca, embarks on a long and perilous journey home following the Trojan War.</p>
+            <div class="meta"><span>2026</span><span>2h 53m</span><span>R</span><span>Christopher Nolan</span><span>▶ Watch trailer</span></div>
+          </div>
+          <div class="stub" id="b-score"></div>
+        </div>
+        <div class="b-rail">
+          <h5>More in Movies <a href="#">See all →</a></h5>
+          <div class="b-grid" id="b-grid"></div>
+        </div>
+      </div>
+    </div>
+    <p class="note"><b>Changes:</b> dark-first film page with the backdrop behind the title · the score as a ticket stub, torn between the score and the lenses (Siena Film Foundation) · amber kept for the score only · posters carry their score as a badge.</p>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <div class="eyebrow">(03) Brand page</div>
+    <h2>A /brand page, <span class="serif">like razrfly’s</span></h2>
+    <p>Logo tiles you can download (Beside, Cohere), the palette and type read from the site’s tokens, and a few rules with do and don’t (monday.com). Built once a direction is picked.</p>
+    <div class="bp" id="bp"></div>
+    <div class="swatches">
+      <div class="sw" style="background:var(--mist-50);border:1px solid var(--mist-200)">mist-50<br>Cards</div>
+      <div class="sw" style="background:var(--mist-100);border:1px solid var(--mist-200)">mist-100<br>Page</div>
+      <div class="sw" style="background:var(--mist-300)">mist-300<br>Rules</div>
+      <div class="sw" style="background:var(--mist-600);color:var(--mist-50)">mist-600<br>Muted text</div>
+      <div class="sw" style="background:var(--mist-950);color:var(--mist-100)">mist-950<br>Ink, buttons</div>
+      <div class="sw" style="background:var(--amber);color:#fff">cg.amber<br>The one accent</div>
+    </div>
+  </div>
+</section>
+
+<section class="part" style="border:0">
+  <div class="wrap">
+    <div class="eyebrow">(04) References</div>
+    <h2>From Mobbin</h2>
+    <p>What each mockup borrows, so the choices can be checked against the source.</p>
+    <ul class="refs">
+      <li><b>Flim</b> <span>· a wordmark with a film frame cut into one of its letters.</span> <a href="https://mobbin.com/sites/sections/3b942f4c-f5b6-4fbd-b854-2e6d9595c42d">View</a></li>
+      <li><b>Siena Film Foundation</b> <span>· “TABOO” set between two rules, a letterbox for a title.</span> <a href="https://mobbin.com/sites/sections/371be725-62ad-4f10-a791-752261ab03d8">View</a></li>
+      <li><b>Structured</b> <span>· one giant serif wordmark as the whole footer.</span> <a href="https://mobbin.com/sites/sections/cf954a98-4f2e-41d3-b2a1-168e4ba0108d">View</a></li>
+      <li><b>Telepathic Instruments</b> <span>· an italic serif title set like film credits over a still.</span> <a href="https://mobbin.com/sites/sections/e1baa12b-3a00-4f47-b023-088448b37c2d">View</a></li>
+      <li><b>Literal</b> <span>· book page: centred serif-italic title over a single score.</span> <a href="https://mobbin.com/screens/88078bbb-1538-4980-834f-19445042c967">View</a></li>
+      <li><b>A24</b> <span>· a film index set as type, the year as a small superscript.</span> <a href="https://mobbin.com/sites/sections/55768f3c-4e26-47b9-a940-952c405ecac9">View</a></li>
+      <li><b>Siena Film Foundation</b> <span>· film hero with a ticket-stub card and a critics column.</span> <a href="https://mobbin.com/sites/sections/3a71f5b4-f372-4961-9a8e-1ed0816e5771">View</a></li>
+      <li><b>Disney+</b> <span>· backdrop behind the title, metadata pills, related rail below.</span> <a href="https://mobbin.com/screens/11bd092a-31de-4ddd-a922-4ad1f28bcc75">View</a></li>
+      <li><b>NEON</b> <span>· one label (“In theaters”) and very large titles.</span> <a href="https://mobbin.com/sites/sections/9b6b38bc-b538-4512-b89e-0525007db79f">View</a></li>
+      <li><b>AirOps</b> <span>· a breakdown shown as one row of proportional cells.</span> <a href="https://mobbin.com/screens/d601ffaf-ff88-4688-9750-d2d3f713522d">View</a></li>
+      <li><b>Beside</b> <span>· brand page: logo tiles on light and dark, each with Download.</span> <a href="https://mobbin.com/sites/sections/347fc27a-e5ae-4651-86a1-4cac1c3b1d61">View</a></li>
+      <li><b>Cohere</b> <span>· one big lockup with the mark and colourways beneath.</span> <a href="https://mobbin.com/sites/sections/afd63e4a-afae-4681-ba58-b20193422a3e">View</a></li>
+      <li><b>monday.com</b> <span>· logo rules shown as do and don’t tiles.</span> <a href="https://mobbin.com/sites/sections/8557b050-ed48-41a9-9e73-3f0cf8df3c16">View</a></li>
+    </ul>
+  </div>
+</section>
+
+<script>
+  const L = window.LOGOS;
+  let n = 0;
+  const svg = (id, kind, cls = 'logo lk') => {
+    const a = L[id][kind];
+    const uid = 'u' + (n++);
+    return `<svg class="${cls}" viewBox="${a.viewBox}" aria-hidden="true">${a.art.replaceAll('__UID__', uid)}</svg>`;
+  };
+
+  // (01) directions
+  document.getElementById('dirs').innerHTML = Object.entries(L).map(([id, d], i) => `
+    <div class="dir">
+      <div><div class="eyebrow">Option ${i + 1}</div><h3>${d.name}</h3><p>${d.idea}</p></div>
+      <div class="boards">
+        <div class="board">${svg(id, 'lockup')}</div>
+        <div class="board dark small">${svg(id, 'lockup')}</div>
+        <div class="board"><div class="sizes">
+          <div class="m"><div class="tile">${svg(id, 'mark', 'logo')}</div><span>app icon</span></div>
+          ${[64, 32, 20, 16].map((s) => `<div class="m"><div style="height:${s}px">${svg(id, 'mark', 'logo')}</div><span>${s}</span></div>`).join('')}
+        </div></div>
+        <div class="board dark"><div class="sizes">
+          <div class="m"><div style="height:64px">${svg(id, 'mark', 'logo')}</div><span>64</span></div>
+          <div class="m"><div style="height:32px">${svg(id, 'mark', 'logo')}</div><span>32</span></div>
+          <div class="m"><div style="height:16px">${svg(id, 'mark', 'logo')}</div><span>16</span></div>
+        </div></div>
+        <div class="navstrip">${svg(id, 'lockup')}<span>Movies</span><span>People</span><span>Lists</span><span>Awards</span><span>Algorithms</span><span>Now Showing</span><span class="sp"></span><span>Sign in</span><span class="pill">Get started</span></div>
+      </div>
+    </div>`).join('');
+
+  // (02) data, as on cinegraph.org/movies and /movies/the-odyssey-2026
+  const films = [
+    { t: 'Toy Story 5', y: 2026, s: 4.6, c: 'Medium', n: 4, p: 'sfQtVlIHljToOwYjhe21KPGzZWK' },
+    { t: 'Verity', y: 2026, s: 4.1, c: 'Medium', n: 4, p: 'zPHfsaiMZT1HNz1ZS55iyLKZkFG' },
+    { t: 'Mutiny', y: 2026, s: 3.9, c: 'Medium', n: 4, p: 'pu2VxGlpGwffOx292w18b1tv96j' },
+    { t: 'The Social Reckoning', y: 2026, s: 3.3, c: 'Medium', n: 4, p: '7jK6NuxVg1XuEV7UdNa6KO03IgZ' },
+    { t: 'Digger', y: 2026, s: 2.5, c: 'High', n: 5, p: '1ATXKrIPJyKNwnJ6lcG088Sa6zi' },
+    { t: 'Hope', y: 2026, s: 1.3, c: 'High', n: 5, p: '6VY1ZKgpsc8CfGsQcCGiYEgHdH0' },
+  ];
+  const ticks = (k) => `<div class="lenses">${[...Array(6)].map((_, i) => `<i class="${i < k ? '' : 'off'}"></i>`).join('')}<span>${k}/6</span></div>`;
+  const poster = (f) => `<img src="https://image.tmdb.org/t/p/w342/${f.p}.jpg" alt="${f.t} poster" loading="lazy">`;
+  document.getElementById('a-grid').innerHTML = films.map((f) => `
+    <div class="card">${poster(f)}<div class="t"><b>${f.t}<sup>${f.y}</sup></b><span class="score">${f.s.toFixed(1)}</span></div>${ticks(f.n)}</div>`).join('');
+  document.getElementById('b-grid').innerHTML = films.map((f) => `
+    <div class="card">${poster(f)}<span class="badge">${f.s.toFixed(1)}</span><div class="t"><b>${f.t}<sup>${f.y}</sup></b></div>${ticks(f.n)}</div>`).join('');
+
+  const lenses = [
+    { name: 'The Mob', v: 8.0, w: 10 }, { name: 'The Critics', v: null, w: 10 }, { name: 'The Insiders', v: null, w: 20 },
+    { name: 'Time Machine', v: 4.3, w: 20 }, { name: 'The Auteurs', v: 8.4, w: 20 }, { name: 'Box Office', v: 9.5, w: 20 },
+  ];
+  const rows = lenses.map((l) => `<div class="lensrow"><span>${l.name}</span><div class="bar ${l.v == null ? 'none' : ''}">${l.v == null ? '' : `<i style="width:${l.v * 10}%"></i>`}</div><span class="v">${l.v == null ? '–' : l.v.toFixed(1)}</span><span class="w">${l.w}%</span></div>`).join('');
+  const head = `<div class="eyebrow">Cinegraph score</div><div style="display:flex;align-items:end;justify-content:space-between;margin:10px 0 14px"><div class="big">3.4<small> / 10</small></div><div style="text-align:right">${ticks(4)}<div class="muted" style="font-size:12px;margin-top:6px">Medium confidence</div></div></div>`;
+  document.getElementById('a-score').innerHTML = head + rows + `<p class="muted" style="font-size:12px;margin:12px 0 0">How is this calculated? · Tune weights →</p>`;
+  document.getElementById('b-score').innerHTML = `<div class="top">${head.replace('margin:10px 0 14px', 'margin:10px 0 0')}</div><div class="perf"></div><div class="rows">${rows}</div>`;
+
+  // (03) brand page tiles
+  const renderBrand = (id) => {
+    document.getElementById('bp').innerHTML = [
+      ['Logo', 'SVG · ink on light', '', 'lockup'],
+      ['Logo, reversed', 'SVG · on dark and photos', 'dark', 'lockup'],
+      ['Mark', 'SVG · favicon, avatars', '', 'mark'],
+      ['App icon', 'PNG · 512 × 512', 'icon', 'mark'],
+    ].map(([name, use, kind, part]) => `<div class="cell"><div class="art ${kind === 'dark' ? 'dark' : ''}">${kind === 'icon' ? `<div class="tile">${svg(id, part, 'logo')}</div>` : `<div class="lk" style="height:${part === 'mark' ? 56 : 30}px">${svg(id, part, 'logo')}</div>`}</div><div class="cap"><span>${name}<small>${use}</small></span><span class="dl">↓ Download</span></div></div>`).join('');
+  };
+
+  // picker: which logo the mockups use
+  const setLogo = (id) => {
+    document.querySelectorAll('[data-nav]').forEach((nav) => {
+      nav.innerHTML = `${svg(id, 'lockup')}<span class="links"><b>Movies</b><span>People</span><span>Lists</span><span>Awards</span><span>Algorithms</span><span>Now Showing</span></span><span class="sp"></span><span class="search">Search films, people…</span><span class="pill">Get started</span>`;
+    });
+    renderBrand(id);
+    document.querySelectorAll('#pick button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === id));
+  };
+  document.getElementById('pick').innerHTML = Object.entries(L).map(([id, d]) => `<button data-id="${id}">${d.name}</button>`).join(' ');
+  document.getElementById('pick').addEventListener('click', (e) => e.target.dataset.id && setLogo(e.target.dataset.id));
+  setLogo('letterbox');
+</script>
+</body>
+</html>

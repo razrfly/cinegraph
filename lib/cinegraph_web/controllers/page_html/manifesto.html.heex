@@ -4,14 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content={get_csrf_token()} />
+    <link rel="icon" type="image/svg+xml" href={~p"/images/brand/cinegraph-mark.svg"} />
     <title>Cinegraph — Film discovery is broken. Their agenda is not yours.</title>
     <meta
       name="description"
       content="Every mainstream movie rating is owned by someone who profits from your answer — and rigged by bots. Cinegraph is independent, evidence-based, and has nothing to sell you."
-    />
-    <link
-      rel="icon"
-      href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='2' width='20' height='20' rx='4' fill='%2314120f'/%3E%3Cpath d='M7 12 L11 8 L15 14 L17 11' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
@@ -70,32 +67,11 @@
     <header class="sticky top-0 z-30 bg-mist-100/[0.92] backdrop-blur-md border-b border-mist-950/10">
       <div class="mx-auto flex w-full max-w-2xl items-center gap-4 px-6 py-[14px] md:max-w-3xl lg:max-w-7xl lg:px-10">
         <a href="#top" class="inline-flex items-center gap-2 no-underline">
-          <svg width="20" height="20" viewBox="0 0 24 24" class="shrink-0" aria-hidden="true">
-            <rect x="2" y="2" width="20" height="20" rx="4" class="fill-mist-950" />
-            <path
-              d="M7 12 L11 8 L15 14 L17 11"
-              fill="none"
-              stroke="#fff"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-            <circle cx="7" cy="12" r="1.4" fill="#fff" /><circle
-              cx="11"
-              cy="8"
-              r="1.4"
-              fill="#fff"
-            />
-            <circle cx="15" cy="14" r="1.4" fill="#fff" /><circle
-              cx="17"
-              cy="11"
-              r="1.4"
-              fill="#fff"
-            />
-          </svg>
-          <span class="text-[19px] font-semibold tracking-[-.018em] text-mist-950">
-            Cinegraph
-          </span>
+          <CinegraphWeb.BrandLogo.logo
+            id="cg-manifesto-nav"
+            class="h-[26px] text-mist-950"
+            title="Cinegraph"
+          />
         </a>
         <nav class="ml-3 hidden gap-[2px] md:flex">
           <a
@@ -398,27 +374,11 @@
                 </div>
                 <div class="flex items-center justify-between gap-4 rounded-[10px] border border-mist-950 bg-mist-950 px-5 py-4 text-white">
                   <span class="inline-flex items-center gap-2">
-                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                      <rect x="2" y="2" width="20" height="20" rx="4" fill="#fff" /><path
-                        d="M7 12 L11 8 L15 14 L17 11"
-                        fill="none"
-                        stroke="#14120f"
-                        stroke-width="1.6"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      /><circle cx="7" cy="12" r="1.4" fill="#14120f" /><circle
-                        cx="11"
-                        cy="8"
-                        r="1.4"
-                        fill="#14120f"
-                      /><circle cx="15" cy="14" r="1.4" fill="#14120f" /><circle
-                        cx="17"
-                        cy="11"
-                        r="1.4"
-                        fill="#14120f"
-                      />
-                    </svg>
-                    <span class="wm text-[15px]">Cinegraph</span>
+                    <CinegraphWeb.BrandLogo.logo
+                      id="cg-manifesto-flow"
+                      class="dark h-[22px]"
+                      title="Cinegraph"
+                    />
                   </span>
                   <span class="text-white/30">──►</span>
                   <span class="text-right text-[12.5px] leading-tight text-white/80">
@@ -627,17 +587,11 @@
                 <tr class="scorerow bg-mist-950 text-white">
                   <td class="px-5 py-4 font-semibold">
                     <span class="inline-flex items-center gap-2">
-                      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="2" y="2" width="20" height="20" rx="4" fill="#fff" /><path
-                          d="M7 12 L11 8 L15 14 L17 11"
-                          fill="none"
-                          stroke="#14120f"
-                          stroke-width="1.8"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        />
-                      </svg>
-                      Cinegraph
+                      <CinegraphWeb.BrandLogo.logo
+                        id="cg-manifesto-table"
+                        class="dark h-[18px]"
+                        title="Cinegraph"
+                      />
                     </span>
                   </td>
                   <td class="px-5 py-4 text-white/85">Independent</td>
@@ -938,27 +892,11 @@
     <footer class="border-t border-mist-950/10 bg-mist-50">
       <div class="mx-auto flex w-full max-w-2xl flex-col gap-8 px-6 py-12 md:max-w-3xl lg:max-w-7xl lg:flex-row lg:items-center lg:justify-between lg:px-10">
         <div class="inline-flex items-center gap-2">
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="2" y="2" width="20" height="20" rx="4" class="fill-mist-950" /><path
-              d="M7 12 L11 8 L15 14 L17 11"
-              fill="none"
-              stroke="#fff"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            /><circle cx="7" cy="12" r="1.4" fill="#fff" /><circle
-              cx="11"
-              cy="8"
-              r="1.4"
-              fill="#fff"
-            /><circle cx="15" cy="14" r="1.4" fill="#fff" /><circle
-              cx="17"
-              cy="11"
-              r="1.4"
-              fill="#fff"
-            />
-          </svg>
-          <span class="text-[15px] font-semibold text-mist-950">Cinegraph</span>
+          <CinegraphWeb.BrandLogo.logo
+            id="cg-manifesto-footer"
+            class="h-[26px]"
+            title="Cinegraph"
+          />
         </div>
         <p class="font-display text-[20px] italic text-mist-700">
           Film discovery is broken. Your agenda is not theirs.
