@@ -59,6 +59,9 @@ defmodule CinegraphWeb.Router do
     # Self-contained page (oatmeal theme, no app layout). See issue #1020.
     get "/manifesto", PageController, :manifesto
 
+    # The logo, colours and type, with downloads (priv/static/images/brand/).
+    get "/brand", PageController, :brand
+
     if Mix.env() != :prod do
       get "/design-preview", DesignPreviewController, :show
       get "/design-preview-v2", DesignPreviewController, :show_v2

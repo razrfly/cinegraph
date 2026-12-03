@@ -158,40 +158,18 @@ defmodule CinegraphWeb.NeutralComponents do
   defp btn_variant(_),
     do: "bg-cg-surface text-cg-ink border-cg-border2 hover:bg-cg-surface2"
 
-  @doc "Brand mark — ink rounded square + 4-node graph SVG + Cinegraph wordmark."
+  @doc """
+  Brand — the Cinegraph logo ("Letterbox", see /brand), linking home. `size` is the old
+  icon size; the wordmark is drawn about a third taller so its x-height matches.
+  """
   attr :size, :integer, default: 18
+  attr :id, :string, default: "cg-nav-logo-v1"
 
   def n_brand(assigns) do
     ~H"""
-    <div class="inline-flex items-center gap-2">
-      <svg
-        width={@size}
-        height={@size}
-        viewBox="0 0 24 24"
-        class="shrink-0"
-        aria-hidden="true"
-      >
-        <rect x="2" y="2" width="20" height="20" rx="4" fill="#16140f" />
-        <path
-          d="M7 12 L11 8 L15 14 L17 11"
-          fill="none"
-          stroke="#fff"
-          stroke-width="1.6"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-        <circle cx="7" cy="12" r="1.4" fill="#fff" />
-        <circle cx="11" cy="8" r="1.4" fill="#fff" />
-        <circle cx="15" cy="14" r="1.4" fill="#fff" />
-        <circle cx="17" cy="11" r="1.4" fill="#fff" />
-      </svg>
-      <span
-        class="font-semibold tracking-[-.018em] text-cg-ink"
-        style={"font-size: #{@size - 2}px"}
-      >
-        Cinegraph
-      </span>
-    </div>
+    <a href="/" aria-label="Cinegraph home" class="inline-flex shrink-0 items-center text-cg-ink">
+      <CinegraphWeb.BrandLogo.logo id={@id} style={"height: #{round(@size * 1.35)}px"} />
+    </a>
     """
   end
 

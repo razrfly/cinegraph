@@ -25,6 +25,8 @@ module.exports = {
     extend: {
       colors: {
         brand: "#FD4F00",
+        // The one light in the logo (the dot of the i); see /brand. Matches cg.amber in the neutral config.
+        lamp: { DEFAULT: "#a36a1d", light: "#e0a458" },
       }
     },
   },
