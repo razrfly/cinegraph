@@ -13,6 +13,7 @@
     <.clerk_head />
     <script defer phx-track-static type="text/javascript" src={~p"/assets/app.js"}>
     </script>
+    <link phx-track-static rel="stylesheet" href={~p"/assets/site-footer.css"} />
   </head>
   <body class="bg-white">
     <header class="px-4 sm:px-6 lg:px-8">
@@ -64,5 +65,6 @@
       </div>
     </header>
     {@inner_content}
+    <CinegraphWeb.SiteFooter.footer />
   </body>
 </html>

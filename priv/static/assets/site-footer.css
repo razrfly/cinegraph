@@ -1,0 +1,47 @@
+/* Shared across the legacy and Oatmeal layouts; independent of their Tailwind palettes. */
+.cg-footer { color: #172126; font-size: 1rem; -webkit-font-smoothing: antialiased; }
+.cg-footer-inner { width: 100%; max-width: 42rem; margin-inline: auto; padding: 0 1.5rem 1rem; }
+.cg-footer-top { display: flex; flex-direction: column; gap: 1rem; border-top: 1px solid #17212626; padding-block: 2rem; }
+.cg-footer-intro { min-width: 0; }
+.cg-footer-identity { display: inline-flex; min-height: 44px; align-items: center; }
+.cg-footer-identity svg { height: 1.75rem; width: auto; }
+.cg-footer-intro p { margin-top: .5rem; color: #596369; text-wrap: pretty; }
+.cg-footer-nav { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1.5rem; font-weight: 400; }
+.cg-footer a { text-decoration: none; }
+.cg-footer-nav a { display: flex; align-items: center; min-height: 44px; }
+.cg-footer a:hover { opacity: .7; }
+.cg-footer a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+.cg-footer-network { padding-block: 1.5rem; border-top: 1px solid #17212626; }
+.cg-footer-network > p { color: #596369; margin-bottom: 1rem; }
+.cg-footer-logos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; list-style: none; padding: 0; margin: 0; }
+.cg-footer-logos li { min-width: 0; }
+.cg-footer-logos li:last-child { grid-column: 1 / -1; }
+.cg-footer-logos a { display: flex; align-items: center; gap: .5rem; min-height: 48px; }
+.cg-footer-logos li:last-child a { justify-content: center; }
+.cg-footer-logos img { width: auto; height: auto; max-width: 100%; max-height: 28px; object-fit: contain; flex-shrink: 0; }
+.cg-footer-logos .cg-footer-wombie { width: 27px; }
+.cg-footer-logos span { font-weight: 600; }
+.cg-footer-end { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; border-top: 1px solid #17212626; padding-block: 1.25rem; }
+.cg-footer-end > p { color: #596369; }
+.cg-footer-credit { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; min-height: 44px; }
+.cg-footer-credit img { width: 108px; height: 27px; flex-shrink: 0; object-fit: contain; }
+.cg-footer-credit-dark { display: none; }
+.dark .cg-footer { background: oklch(14.8% 0.004 228.8); color: #f5f7f7; }
+.dark .cg-footer-top, .dark .cg-footer-end { border-color: #ffffff26; }
+.dark .cg-footer-intro p, .dark .cg-footer-end > p { color: #c3cccf; }
+/* Preserve the original family artwork on a light inset in dark mode. */
+.dark .cg-footer-network { background: #f5f7f7; color: #172126; padding-inline: 1rem; border: 0; }
+.dark .cg-footer-credit-light { display: none; }
+.dark .cg-footer-credit-dark { display: block; }
+@media (min-width: 640px) {
+  .cg-footer { font-size: .875rem; }
+  .cg-footer-logos { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .cg-footer-logos li:last-child { grid-column: auto; }
+  .cg-footer-logos li:last-child a { justify-content: flex-start; }
+  .cg-footer-end { flex-direction: row; align-items: center; justify-content: space-between; gap: 1.5rem; }
+}
+@media (min-width: 768px) { .cg-footer-inner { max-width: 48rem; } }
+@media (min-width: 1024px) {
+  .cg-footer-inner { max-width: 80rem; padding-inline: 2.5rem; }
+  .cg-footer-top { flex-direction: row; justify-content: space-between; align-items: flex-start; gap: 2.5rem; }
+}

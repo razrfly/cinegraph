@@ -26,7 +26,9 @@
 cinegraph-*.tar
 
 # Ignore assets that are produced by build tools.
-/priv/static/assets/
+/priv/static/assets/*
+# Hand-authored shared stylesheet used by both public layout bundles.
+!/priv/static/assets/site-footer.css
 
 # Ignore digested assets cache.
 /priv/static/cache_manifest.json

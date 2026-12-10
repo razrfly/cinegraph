@@ -447,8 +447,8 @@
     </div>
   </section>
 
-  <%!-- Activity feed + footer --%>
-  <section class="mb-12 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_0.8fr]">
+  <%!-- Activity feed --%>
+  <section class="mb-12">
     <div>
       <CinegraphWeb.NeutralV2Components.n_section_header
         title="What's been added this week"
@@ -461,20 +461,5 @@
         />
       </div>
     </div>
-    <footer class="self-end border-t border-mist-950/10 pt-6 text-[13px] text-mist-700 lg:border-t-0 lg:pt-0">
-      <div class="text-mist-950">
-        <CinegraphWeb.BrandLogo.logo id="cg-home-footer" class="h-8" title="Cinegraph" />
-      </div>
-      <p class="mt-2 leading-relaxed">
-        The video store clerk for the streaming era.
-      </p>
-      <nav class="mt-4 flex flex-wrap gap-x-4 gap-y-2 font-semibold text-mist-950">
-        <.link navigate={~p"/movies"}>Movies</.link>
-        <.link navigate={~p"/people"}>People</.link>
-        <.link navigate={~p"/lists"}>Lists</.link>
-        <.link navigate={~p"/awards"}>Awards</.link>
-        <.link navigate={~p"/six-degrees"}>Six-Degrees</.link>
-      </nav>
-    </footer>
   </section>
 </main>

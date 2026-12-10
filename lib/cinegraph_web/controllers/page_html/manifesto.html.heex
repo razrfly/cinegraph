@@ -61,6 +61,7 @@
       .cite-pop { opacity:0; visibility:hidden; transform: translateY(4px); transition: opacity .14s, transform .14s; }
       .cite-host:hover .cite-pop, .cite-host:focus-within .cite-pop { opacity:1; visibility:visible; transform: translateY(0); }
     </style>
+    <link phx-track-static rel="stylesheet" href={~p"/assets/site-footer.css"} />
   </head>
   <body class="bg-mist-100 text-mist-950 font-sans antialiased">
     <!-- ============================ NAV ============================ -->
@@ -889,23 +890,7 @@
     </main>
     
 <!-- ============================ FOOTER ============================ -->
-    <footer class="border-t border-mist-950/10 bg-mist-50">
-      <div class="mx-auto flex w-full max-w-2xl flex-col gap-8 px-6 py-12 md:max-w-3xl lg:max-w-7xl lg:flex-row lg:items-center lg:justify-between lg:px-10">
-        <div class="inline-flex items-center gap-2">
-          <CinegraphWeb.BrandLogo.logo
-            id="cg-manifesto-footer"
-            class="h-[26px]"
-            title="Cinegraph"
-          />
-        </div>
-        <p class="font-display text-[20px] italic text-mist-700">
-          Film discovery is broken. Your agenda is not theirs.
-        </p>
-        <div class="text-[12.5px] text-mist-500">
-          Independent · evidence-based · nothing to sell you
-        </div>
-      </div>
-    </footer>
+    <CinegraphWeb.SiteFooter.footer />
 
     <script>
       // Cinegraph manifesto — interactivity (self-contained; no LiveSocket on this page)

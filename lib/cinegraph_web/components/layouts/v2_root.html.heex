@@ -29,6 +29,7 @@
     <.clerk_head />
     <script defer phx-track-static type="text/javascript" src={~p"/assets/app.js"}>
     </script>
+    <link phx-track-static rel="stylesheet" href={~p"/assets/site-footer.css"} />
   </head>
   <body class="bg-mist-100 dark:bg-mist-950 text-mist-950 dark:text-white antialiased">
     <CinegraphWeb.NeutralV2Components.n_top_nav active={assigns[:active_nav] || "Movies"}>
@@ -37,5 +38,6 @@
       </:search>
     </CinegraphWeb.NeutralV2Components.n_top_nav>
     {@inner_content}
+    <CinegraphWeb.SiteFooter.footer />
   </body>
 </html>
