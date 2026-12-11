@@ -49,28 +49,12 @@ defmodule CinegraphWeb.MovieLive.ShowV2 do
   def handle_params(%{"slug" => slug}, _uri, socket) do
     case Data.load_movie(slug) do
       {:ok, data} ->
-        in_theaters = Cinegraph.Movies.currently_in_theaters?(data.movie)
-
-        active_regions = Cinegraph.Movies.active_now_playing_regions(data.movie)
-        # TODO: remove mock fallback once sweeper populates per-region data (#946)
-        display_regions =
-          if in_theaters && active_regions == [],
-            do: ["US", "GB", "DE", "FR", "PL"],
-            else: active_regions
-
         {:noreply,
          socket
          |> assign(data)
          |> assign(:age_rating, age_rating_badge(data.metrics, data.release_dates))
-         |> assign(:in_theaters, in_theaters)
-         |> assign(:active_regions, display_regions)
-         |> assign(
-           :wombie_url,
-           if(in_theaters,
-             do: CinegraphWeb.Helpers.WombieLinks.showtimes_url(data.movie, "movie_show"),
-             else: nil
-           )
-         )
+         |> assign(:cinema_coverage, :loading)
+         |> start_cinema_coverage(data.movie.tmdb_id)
          |> assign(:video_clerk_recommendation, empty_video_clerk_recommendation())
          |> maybe_start_video_clerk_recommendation(data.movie.id)
          |> assign(empty_availability_assigns())
@@ -122,6 +106,13 @@ defmodule CinegraphWeb.MovieLive.ShowV2 do
   def handle_event("stop_propagation", _, socket), do: {:noreply, socket}
 
   @impl true
+  def handle_async(:cinema_coverage, {:ok, result}, socket),
+    do: {:noreply, assign(socket, :cinema_coverage, result)}
+
+  def handle_async(:cinema_coverage, {:exit, _reason}, socket),
+    do: {:noreply, assign(socket, :cinema_coverage, {:error, :unavailable})}
+
+  @impl true
   def handle_async(:video_clerk_recommendation, {:ok, recommendation}, socket) do
     {:noreply, assign(socket, :video_clerk_recommendation, recommendation)}
   end
@@ -158,6 +149,10 @@ defmodule CinegraphWeb.MovieLive.ShowV2 do
       availability_freshness: nil,
       availability_refresh_queued: false
     }
+  end
+
+  defp start_cinema_coverage(socket, tmdb_id) do
+    start_async(socket, :cinema_coverage, fn -> Cinegraph.Wombie.movie(tmdb_id) end)
   end
 
   defp start_async_availability(socket, movie, region) do
@@ -407,48 +402,11 @@ defmodule CinegraphWeb.MovieLive.ShowV2 do
       </div>
     </section>
 
-    <%!-- In Theaters Now — absent entirely when not currently playing --%>
-    <div
-      :if={@in_theaters}
-      class="border-b border-indigo-100 dark:border-white/10 bg-gradient-to-r from-indigo-50 to-violet-50 dark:from-mist-950 dark:to-mist-950"
-    >
-      <div class="mx-auto w-full max-w-2xl px-6 md:max-w-3xl lg:max-w-7xl lg:px-10 py-4 flex items-center gap-6">
-        <div class="flex-1 min-w-0 flex items-center gap-3">
-          <span class="relative flex size-2 shrink-0">
-            <span class="animate-ping absolute inline-flex size-full rounded-full bg-emerald-400 opacity-75">
-            </span>
-            <span class="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
-          </span>
-          <div>
-            <p class="text-[13px] font-semibold text-indigo-900 dark:text-white">In Theaters Now</p>
-            <p class="text-[12px] text-indigo-600/70 dark:text-mist-400 mt-0.5">
-              Currently showing in {length(@active_regions)} {if length(@active_regions) == 1,
-                do: "country",
-                else: "countries"} based on TMDB data
-            </p>
-            <div class="flex items-center gap-1.5 flex-wrap mt-1.5">
-              <span
-                :for={region <- @active_regions}
-                class="inline-flex items-center gap-1 rounded-full bg-white/80 dark:bg-white/10 border border-indigo-100 dark:border-white/15 px-2 py-0.5"
-              >
-                <span>{Availability.flag_emoji(region)}</span>
-                <span class="text-[11px] font-semibold text-indigo-700 dark:text-mist-200">
-                  {region}
-                </span>
-              </span>
-            </div>
-          </div>
-        </div>
-        <a
-          href={@wombie_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="shrink-0 inline-flex items-center gap-1.5 rounded-[6px] bg-indigo-600 dark:bg-mist-800 px-4 py-2 text-[13px] font-semibold text-white hover:bg-indigo-700 dark:hover:bg-mist-700 transition-colors shadow-sm dark:shadow-none"
-        >
-          🎬 Showtimes on Wombie
-        </a>
-      </div>
-    </div>
+    <.live_component
+      module={CinegraphWeb.MovieLive.CinemaComponent}
+      id={"cinema-#{@movie.id}"}
+      coverage={@cinema_coverage}
+    />
 
     <main class="mx-auto w-full max-w-2xl px-6 md:max-w-3xl lg:max-w-7xl lg:px-10 py-12 lg:py-16">
       <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_180px] lg:gap-12 lg:items-start">

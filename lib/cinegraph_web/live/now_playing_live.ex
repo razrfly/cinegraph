@@ -1,97 +1,137 @@
 defmodule CinegraphWeb.NowPlayingLive do
-  @moduledoc """
-  Public landing page for movies currently playing in theaters.
-
-  Data comes from `Movies.Cache.now_playing_movies/1`, which is stamped every
-  6 hours by `NowPlayingSweeper`. Films absent from all TMDB regions for more
-  than 3 days drop off automatically — no manual curation required.
-
-  The list is split into two sections at render time:
-    - New Releases  — released within the last 18 months, sorted newest first
-    - Classic Screenings — older films currently playing (re-releases, anniversary
-      runs, repertoire cinema), sorted by CineGraph score, shown on demand
-  """
+  @moduledoc "City-scoped movie discovery using actual Wombie screening coverage."
   use CinegraphWeb, :live_view
-
-  alias Cinegraph.Movies.{Cache, Movie}
+  import Ecto.Query
+  alias Cinegraph.Movies.Movie
   alias CinegraphWeb.Helpers.WombieLinks
-
-  # Films released more than this many days ago are "classic screenings"
-  @new_release_days 548
 
   @impl true
   def mount(_params, _session, socket) do
-    movies = Cache.now_playing_movies()
-    cutoff = Date.add(Date.utc_today(), -@new_release_days)
-
-    {new_movies, classic_movies} =
-      Enum.split_with(movies, fn m ->
-        m.release_date && Date.compare(m.release_date, cutoff) in [:gt, :eq]
-      end)
-
-    new_releases = Enum.sort_by(new_movies, & &1.release_date, {:desc, Date})
-    classic_screenings = Enum.sort_by(classic_movies, &score_for_sort/1, :desc)
-
-    last_updated_at =
-      movies
-      |> Enum.map(& &1.now_playing_last_seen)
-      |> Enum.reject(&is_nil/1)
-      |> case do
-        [] -> nil
-        stamps -> Enum.max(stamps, DateTime)
-      end
-
     {:ok,
+     assign(socket,
+       page_title: "Now Showing",
+       active_nav: "Now Showing",
+       movies: [],
+       cards: [],
+       cities: [],
+       city: nil,
+       selected_city: "",
+       selected_country: "",
+       status: :loading,
+       limited: false
+     )}
+  end
+
+  @impl true
+  def handle_params(params, _uri, socket) do
+    slug = Map.get(params, "city", "")
+    country = Map.get(params, "country", "")
+
+    {:noreply,
      socket
-     |> assign(:page_title, "Now Playing")
-     |> assign(:active_nav, "Now Showing")
-     |> assign(:new_release_cards, Enum.map(new_releases, &build_film_card/1))
-     |> assign(:classic_cards, Enum.map(classic_screenings, &build_film_card/1))
-     |> assign(:last_updated_at, last_updated_at)
-     |> assign(:show_classics, false)}
+     |> assign(
+       selected_city: slug,
+       selected_country: country,
+       status: :loading,
+       city: nil,
+       cards: [],
+       movies: [],
+       limited: false
+     )
+     |> start_async(:screenings, fn -> load_listing(slug, country) end)}
   end
 
   @impl true
-  def handle_params(_params, _uri, socket), do: {:noreply, socket}
+  def handle_event("change_location", params, socket) do
+    country = Map.get(params, "country", "")
 
-  @impl true
-  def handle_event("toggle_classics", _params, socket) do
-    {:noreply, update(socket, :show_classics, &(!&1))}
+    city =
+      if country == socket.assigns.selected_country, do: Map.get(params, "city", ""), else: ""
+
+    selection = Cinegraph.Wombie.selection(socket.assigns.cities, country, city)
+
+    params = %{
+      country: selection.country,
+      city: if(selection.city, do: selection.city.slug, else: "")
+    }
+
+    {:noreply, push_patch(socket, to: ~p"/now-playing?#{params}")}
   end
 
-  def format_freshness(nil), do: nil
+  def handle_event("retry", _, socket) do
+    slug = socket.assigns.selected_city
+    country = socket.assigns.selected_country
 
-  def format_freshness(dt) do
-    hours = div(DateTime.diff(DateTime.utc_now(), dt, :second), 3600)
+    {:noreply,
+     socket
+     |> assign(:status, :loading)
+     |> start_async(:screenings, fn -> load_listing(slug, country) end)}
+  end
 
-    cond do
-      hours < 1 -> "just now"
-      hours == 1 -> "1 hour ago"
-      hours < 24 -> "#{hours} hours ago"
-      true -> "#{div(hours, 24)} days ago"
+  @impl true
+  def handle_async(:screenings, {:ok, {:ok, result}}, socket) do
+    {:noreply,
+     assign(socket,
+       cities: result.cities,
+       city: result.city,
+       selected_country: result.country,
+       cards: result.cards,
+       movies: result.local_movies,
+       limited: result.limited,
+       status: :ready
+     )}
+  end
+
+  def handle_async(:screenings, _, socket), do: {:noreply, assign(socket, :status, :unavailable)}
+
+  defp load_listing(slug, country) do
+    with {:ok, result} <- Cinegraph.Wombie.listing(slug, country) do
+      ids = Enum.map(result.movies, & &1.tmdb_id)
+
+      local =
+        if ids == [],
+          do: [],
+          else:
+            Cinegraph.Repo.replica().all(
+              from m in Movie, where: m.tmdb_id in ^ids, preload: [:score_cache]
+            )
+
+      by_id = Map.new(local, &{&1.tmdb_id, &1})
+      cards = Enum.map(result.movies, &build_card(&1, Map.get(by_id, &1.tmdb_id)))
+      {:ok, Map.merge(result, %{cards: cards, local_movies: local})}
     end
   end
 
-  defp score_for_sort(%{score_cache: %{overall_score: s}}) when is_number(s), do: s
-  defp score_for_sort(_), do: -1.0
-
-  defp build_film_card(movie) do
+  defp build_card(coverage, movie) do
     score =
-      case movie.score_cache do
-        %{overall_score: s} when is_number(s) -> Float.round(s * 1.0, 1)
+      case movie do
+        %{score_cache: %{overall_score: s}} when is_number(s) -> Float.round(s * 1.0, 1)
         _ -> nil
       end
 
     %{
-      id: movie.id,
-      title: movie.title,
-      year: movie.release_date && movie.release_date.year,
-      href: "/movies/#{movie.slug || movie.id}",
-      poster_url: Movie.poster_url(movie, "w342"),
+      id: coverage.tmdb_id,
+      title: if(movie, do: movie.title, else: coverage.title),
+      year: year(coverage.release_date),
+      href:
+        if(movie,
+          do: "/movies/#{movie.slug || movie.id}",
+          else: "/movies/tmdb/#{coverage.tmdb_id}"
+        ),
+      poster_url: if(movie, do: Movie.poster_url(movie, "w342"), else: coverage.poster_url),
       score: score,
       lens_key: score && :overall,
       score_tooltip: "Cinegraph score",
-      wombie_url: WombieLinks.showtimes_url(movie, "now_playing")
+      wombie_url: WombieLinks.coverage_url(coverage.screening_url, "now_playing")
     }
   end
+
+  defp year(date) when is_binary(date) do
+    case Date.from_iso8601(date) do
+      {:ok, date} -> date.year
+      _ -> nil
+    end
+  end
+
+  defp year(_), do: nil
 end

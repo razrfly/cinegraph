@@ -29,6 +29,23 @@ defmodule CinegraphWeb.Helpers.WombieLinks do
     "#{wombie_base()}?utm_source=cinegraph&utm_medium=referral&utm_campaign=#{campaign}"
   end
 
+  @doc "Adds attribution to a validated canonical coverage URL returned by Wombie."
+  def coverage_url(url, campaign) do
+    if Cinegraph.Wombie.safe_url?(url) do
+      uri = URI.parse(url)
+      query = URI.decode_query(uri.query || "")
+
+      query =
+        Map.merge(query, %{
+          "utm_source" => "cinegraph",
+          "utm_medium" => "referral",
+          "utm_campaign" => campaign
+        })
+
+      URI.to_string(%{uri | query: URI.encode_query(query)})
+    end
+  end
+
   defp wombie_base do
     :cinegraph
     |> Application.get_env(:wombie_base_url, "https://wombie.com")
