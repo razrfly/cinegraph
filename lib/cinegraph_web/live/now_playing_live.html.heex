@@ -1,126 +1,77 @@
 <div class="mx-auto w-full max-w-2xl px-6 md:max-w-3xl lg:max-w-7xl lg:px-10 pt-6 pb-16">
-  <nav class="mb-8 text-[12px] text-mist-600 dark:text-mist-400">
-    <.link navigate={~p"/movies"} class="hover:text-mist-950 dark:hover:text-white">Movies</.link>
-    <span class="mx-2 text-mist-400 dark:text-mist-600">/</span>
-    <span class="font-medium text-mist-950 dark:text-white">Now Playing</span>
+  <nav class="mb-8 text-sm text-mist-600 dark:text-mist-400" aria-label="Breadcrumb">
+    <.link navigate={~p"/movies"}>Movies</.link><span class="mx-2">/</span><span>Now Showing</span>
   </nav>
-
   <header class="mb-10">
-    <CinegraphWeb.NeutralV2Components.n_eyebrow>
-      Theatrical · Updated every 6 hours
-    </CinegraphWeb.NeutralV2Components.n_eyebrow>
-    <h1 class="mt-2 font-display italic text-[40px] sm:text-[52px] lg:text-[68px] text-balance text-mist-950 dark:text-white leading-[1.02]">
-      Now Playing.
+    <h1 class="font-display italic text-[40px] sm:text-[52px] lg:text-[68px] tracking-tight text-balance text-mist-950 dark:text-white">
+      Now Showing.
     </h1>
-    <p class="mt-3 text-[15px] text-mist-600 dark:text-mist-300">
-      Films currently in theaters worldwide, sourced from TMDB across five regions.
+    <p class="mt-3 text-base sm:text-[15px] text-mist-600 dark:text-mist-300">
+      Find a film. See where it’s screening.
     </p>
   </header>
-
-  <%= if Enum.empty?(@new_release_cards) && Enum.empty?(@classic_cards) do %>
-    <div class="rounded-[10px] border border-mist-950/10 dark:border-white/10 bg-mist-50 dark:bg-mist-900 px-8 py-16 text-center">
-      <p class="text-[15px] text-mist-600 dark:text-mist-300">
-        No theatrical data yet — the sweeper runs every 6 hours.
-      </p>
+  <div class="flex flex-col gap-6 mb-8 lg:flex-row lg:items-end lg:gap-10">
+    <CinegraphWeb.CinemaComponents.location_selector
+      :if={@cities != []}
+      id="screening"
+      cities={@cities}
+      country={@selected_country}
+      city={@selected_city}
+    />
+    <h2
+      :if={@city}
+      class="font-display italic text-[32px] tracking-tight text-mist-950 dark:text-white"
+    >
+      In {@city.name}, {@city.country_name}
+    </h2>
+  </div>
+  <div
+    role="status"
+    aria-live="polite"
+    class="text-base sm:text-sm text-mist-600 dark:text-mist-300"
+  >
+    <p :if={@status == :loading}>Checking screening listings…</p>
+    <div :if={@status == :unavailable}>
+      <p>Screening listings are temporarily unavailable.</p>
+      <button type="button" phx-click="retry" class="mt-3 underline underline-offset-4">
+        Try again
+      </button>
     </div>
-  <% else %>
-    <%!-- New Releases --%>
-    <section class="mb-16">
-      <div class="flex items-baseline justify-between mb-6">
-        <div>
-          <CinegraphWeb.NeutralV2Components.n_eyebrow class="mb-1">
-            New Releases
-          </CinegraphWeb.NeutralV2Components.n_eyebrow>
-          <p class="text-[13px] text-mist-500 dark:text-mist-400">
-            {length(@new_release_cards)} {if length(@new_release_cards) == 1,
-              do: "film",
-              else: "films"} · newest first
-            <%= if freshness = format_freshness(@last_updated_at) do %>
-              · updated {freshness}
-            <% end %>
-          </p>
-        </div>
-      </div>
-      <%= if Enum.empty?(@new_release_cards) do %>
-        <p class="text-[14px] text-mist-400 dark:text-mist-500 italic">
-          No new releases in the current data.
+    <p :if={@status == :ready && @cities == []}>
+      No cities with screenings are currently listed by Wombie.
+    </p>
+    <p :if={@status == :ready && @cities != [] && !@city}>
+      {if @selected_city == "",
+        do: "Choose a country and city to see films with screening listings.",
+        else: "This city is not currently listed. Choose another city."}
+    </p>
+    <p :if={@status == :ready && @city && @cards == []}>
+      No screening listings found in {@city.name}. Try another city.
+    </p>
+  </div>
+  <p
+    :if={@status == :ready && @city}
+    class="mb-6 text-base sm:text-[13px] text-mist-600 dark:text-mist-400"
+  >
+    Screening listings on Wombie
+  </p>
+  <section :if={@status == :ready && @cards != []} aria-label="Films with screenings">
+    <div class="grid grid-cols-2 gap-[18px] sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+      <div :for={film <- @cards} class="flex min-w-0 flex-col gap-2">
+        <CinegraphWeb.NeutralV2Components.n_film_card film={film} />
+        <p class="text-base sm:text-sm text-mist-700 dark:text-mist-300">
+          <a
+            href={film.wombie_url}
+            class="inline-block py-2 underline decoration-mist-950/25 underline-offset-8 hover:decoration-current dark:decoration-white/30"
+          >
+            See screenings
+            <span aria-hidden="true">↗</span><span class="sr-only"> for {film.title} in {@city.name} on Wombie</span>
+          </a>
         </p>
-      <% else %>
-        <div class="grid grid-cols-2 gap-[18px] sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-          <div :for={film <- @new_release_cards} class="flex flex-col">
-            <CinegraphWeb.NeutralV2Components.n_film_card film={film} />
-            <a
-              :if={film[:wombie_url]}
-              href={film[:wombie_url]}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="mt-[5px] text-[11.5px] text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 font-medium truncate"
-            >
-              Showtimes on Wombie →
-            </a>
-          </div>
-        </div>
-      <% end %>
-    </section>
-
-    <%!-- Classic Screenings --%>
-    <%= if Enum.any?(@classic_cards) do %>
-      <section>
-        <div class="flex items-center justify-between py-4 border-t border-mist-950/10 dark:border-white/10">
-          <div>
-            <CinegraphWeb.NeutralV2Components.n_eyebrow class="mb-1">
-              Classic Screenings
-            </CinegraphWeb.NeutralV2Components.n_eyebrow>
-            <p class="text-[13px] text-mist-500 dark:text-mist-400">
-              {length(@classic_cards)} older {if length(@classic_cards) == 1,
-                do: "film",
-                else: "films"} · anniversary runs &amp; repertoire cinema
-            </p>
-          </div>
-          <button
-            phx-click="toggle_classics"
-            aria-expanded={to_string(@show_classics)}
-            aria-controls="classic-screenings-grid"
-            class="shrink-0 text-[12.5px] font-medium text-mist-700 dark:text-mist-300 hover:text-mist-950 dark:hover:text-white border border-mist-950/15 dark:border-white/15 rounded-[6px] px-3 py-1.5 transition-colors"
-          >
-            {if @show_classics, do: "Hide", else: "Show #{length(@classic_cards)}"}
-          </button>
-        </div>
-        <%= if @show_classics do %>
-          <div
-            id="classic-screenings-grid"
-            class="mt-6 grid grid-cols-2 gap-[18px] sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6"
-          >
-            <div :for={film <- @classic_cards} class="flex flex-col">
-              <CinegraphWeb.NeutralV2Components.n_film_card film={film} />
-              <a
-                :if={film[:wombie_url]}
-                href={film[:wombie_url]}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="mt-[5px] text-[11.5px] text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 font-medium truncate"
-              >
-                Showtimes on Wombie →
-              </a>
-            </div>
-          </div>
-        <% end %>
-      </section>
-    <% end %>
-
-    <%!-- Footer CTA --%>
-    <div class="mt-16 rounded-[10px] border border-indigo-200 dark:border-white/10 bg-indigo-50 dark:bg-mist-900 px-6 py-5 flex items-center justify-between gap-4">
-      <p class="text-[14px] text-indigo-900 dark:text-mist-100 font-medium">
-        🎬 Find showtimes and plan with friends at wombie.com
-      </p>
-      <a
-        href={CinegraphWeb.Helpers.WombieLinks.homepage_url("now_playing_footer")}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="shrink-0 text-[13px] font-semibold text-indigo-700 dark:text-mist-300 hover:text-indigo-900 dark:hover:text-white border-b border-indigo-300 dark:border-white/20 whitespace-nowrap"
-      >
-        Open Wombie →
-      </a>
+      </div>
     </div>
-  <% end %>
+    <p :if={@limited} class="mt-6 text-base sm:text-sm text-mist-600 dark:text-mist-400">
+      Showing up to 100 films from Wombie’s current listings.
+    </p>
+  </section>
 </div>
