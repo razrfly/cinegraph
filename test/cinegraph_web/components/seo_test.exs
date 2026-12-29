@@ -6,6 +6,24 @@ defmodule CinegraphWeb.SEOTest do
   alias CinegraphWeb.SEO
 
   describe "meta_tags/1" do
+    test "unfiltered sitemap hubs have canonical URLs and preserve pagination" do
+      for path <- ~w(/movies /people /lists /awards /algorithms /six-degrees) do
+        render = fn params ->
+          render_component(&SEO.meta_tags/1,
+            assigns: %{conn: %{request_path: path, query_params: params}}
+          )
+        end
+
+        assert render.(%{"utm_source" => "email"}) =~
+                 ~s|rel="canonical" href="https://cinegraph.org#{path}"|
+
+        assert render.(%{"page" => "2"}) =~
+                 ~s|rel="canonical" href="https://cinegraph.org#{path}?page=2"|
+
+        refute render.(%{"search" => "example"}) =~ ~s|rel="canonical"|
+      end
+    end
+
     test "renders canonical meta assigns with JSON-LD" do
       html =
         render_component(&SEO.meta_tags/1,

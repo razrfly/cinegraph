@@ -10,6 +10,8 @@ defmodule CinegraphWeb.SEOHelpersTest do
     test "assigns movie metadata with Movie and BreadcrumbList JSON-LD" do
       movie = %Movie{
         id: 1,
+        external_metrics: [],
+        production_companies: [],
         title: "The Matrix",
         original_title: "The Matrix",
         slug: "the-matrix-1999",
@@ -30,7 +32,13 @@ defmodule CinegraphWeb.SEOHelpersTest do
     end
 
     test "falls back when a movie has no overview or image" do
-      movie = %Movie{id: 2, title: "Untitled Film", slug: "untitled-film"}
+      movie = %Movie{
+        id: 2,
+        title: "Untitled Film",
+        slug: "untitled-film",
+        external_metrics: [],
+        production_companies: []
+      }
 
       assigns = socket_assigns(assign_movie_seo(socket(), movie))
 

@@ -39,3 +39,5 @@ config :logger, level: :info
 
 # Runtime production configuration, including reading
 # of environment variables, is done on config/runtime.exs.
+
+config :cinegraph, :sitemap_store, Cinegraph.Sitemap.R2Store

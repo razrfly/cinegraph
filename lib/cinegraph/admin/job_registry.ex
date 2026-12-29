@@ -67,7 +67,7 @@ defmodule Cinegraph.Admin.JobRegistry do
 
   @entries [
     # =========================================================================
-    # Scheduled entries (29 — must match config.exs crontab exactly)
+    # Scheduled entries (must match config.exs crontab exactly)
     # =========================================================================
 
     %{
@@ -104,8 +104,21 @@ defmodule Cinegraph.Admin.JobRegistry do
       schedule: "0 2 * * *",
       args: %{},
       trigger_action: :enqueue_now,
+      mutating: true,
+      description: "Publish the validated sitemap to R2 at 02:00 UTC",
+      destination: :system,
+      doc_url: nil
+    },
+    %{
+      id: :sitemap_audit_worker,
+      label: "Public sitemap audit",
+      worker: Workers.SitemapAuditWorker,
+      queue: :maintenance,
+      schedule: "15 6 * * *",
+      args: %{},
+      trigger_action: :enqueue_now,
       mutating: false,
-      description: "Generate XML sitemap daily at 2 AM UTC",
+      description: "Check freshness and every public sitemap shard through the CDN",
       destination: :system,
       doc_url: nil
     },

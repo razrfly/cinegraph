@@ -47,6 +47,12 @@ defmodule CinegraphWeb.Router do
     get "/metrics", HealthController, :metrics
   end
 
+  # Root-level shards cover all URL paths. Keep XML outside the HTML/session pipeline.
+  scope "/", CinegraphWeb do
+    get "/sitemap.xml", SitemapController, :index
+    get "/sitemap-:filename", SitemapController, :show
+  end
+
   scope "/", CinegraphWeb do
     pipe_through :browser
 
@@ -78,10 +84,6 @@ defmodule CinegraphWeb.Router do
         live "/people-v2/:slug_or_id", PersonLive.ShowV2, :show
       end
     end
-
-    # Sitemap routes (no authentication required)
-    get "/sitemap.xml", SitemapController, :index
-    get "/sitemaps/:filename", SitemapController, :show
 
     # ========================================================================
     # MOVIE VIEWING ROUTES
