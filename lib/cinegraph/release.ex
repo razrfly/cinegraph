@@ -5,6 +5,22 @@ defmodule Cinegraph.Release do
   """
   @app :cinegraph
 
+  @doc "Seed the durable sitemap from a new release before switching web traffic."
+  def publish_sitemap do
+    load_app()
+
+    for app <- [:hackney, :ex_aws, :xmerl] do
+      {:ok, _} = Application.ensure_all_started(app)
+    end
+
+    {:ok, :ok, _} =
+      Ecto.Migrator.with_repo(Cinegraph.Repo, fn _ ->
+        Cinegraph.Sitemap.generate_and_persist()
+      end)
+
+    :ok
+  end
+
   def migrate do
     load_app()
 

@@ -1,62 +1,35 @@
 defmodule CinegraphWeb.SitemapController do
-  @moduledoc """
-  Controller for serving sitemap files.
-
-  Sitemaps are generated daily by the SitemapWorker and stored in
-  priv/static/sitemaps/. This controller serves the generated XML files.
-
-  Routes:
-  - GET /sitemap.xml - Main sitemap index
-  - GET /sitemaps/:filename - Individual sitemap chunks
-  """
-
   use CinegraphWeb, :controller
+  alias Cinegraph.Sitemap.Store
 
-  @sitemap_dir Path.join([:code.priv_dir(:cinegraph), "static", "sitemaps"])
+  def index(conn, _), do: serve(conn, "sitemap.xml", "application/xml", "public, max-age=300")
 
-  @doc """
-  Serves the main sitemap index file.
-  Redirects to /sitemaps/sitemap.xml
-  """
-  def index(conn, _params) do
-    sitemap_path = Path.join(@sitemap_dir, "sitemap.xml")
+  def show(conn, %{"filename" => suffix}) do
+    name = "sitemap-" <> suffix
 
-    if File.exists?(sitemap_path) do
-      conn
-      |> put_resp_content_type("application/xml")
-      |> send_file(200, sitemap_path)
+    if Store.shard?(name) do
+      serve(conn, name, "application/gzip", "public, max-age=86400, immutable, no-transform")
     else
-      conn
-      |> put_status(:not_found)
-      |> text("Sitemap not yet generated. Please wait for the next scheduled generation.")
+      send_resp(conn, 404, "")
     end
   end
 
-  @doc """
-  Serves individual sitemap chunk files.
-  Files are named like sitemap-00001.xml, sitemap-00002.xml, etc.
-  """
-  def show(conn, %{"filename" => filename}) do
-    # Sanitize filename to prevent directory traversal
-    safe_filename = Path.basename(filename)
-
-    # Only allow .xml files
-    if not String.ends_with?(safe_filename, ".xml") do
-      conn
-      |> put_status(:bad_request)
-      |> text("Invalid file type")
-    else
-      sitemap_path = Path.join(@sitemap_dir, safe_filename)
-
-      if File.exists?(sitemap_path) do
+  defp serve(conn, name, type, cache) do
+    case Store.adapter().get(name) do
+      {:ok, body, _} ->
         conn
-        |> put_resp_content_type("application/xml")
-        |> send_file(200, sitemap_path)
-      else
+        |> put_resp_content_type(type, nil)
+        |> put_resp_header("cache-control", cache)
+        |> send_resp(200, body)
+
+      {:error, :not_found} when name != "sitemap.xml" ->
+        send_resp(conn, 404, "")
+
+      {:error, _} ->
         conn
-        |> put_status(:not_found)
-        |> text("Sitemap file not found")
-      end
+        |> put_resp_header("cache-control", "no-store")
+        |> put_resp_header("retry-after", "300")
+        |> send_resp(503, "")
     end
   end
 end

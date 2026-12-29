@@ -83,7 +83,7 @@ defmodule CinegraphWeb.SEO do
     description =
       first_present(assigns, [:meta_description, :og_description]) || @default_description
 
-    canonical_url = present(assigns[:canonical_url])
+    canonical_url = present(assigns[:canonical_url]) || hub_canonical(assigns[:conn])
     url = first_present(assigns, [:meta_url, :og_url]) || canonical_url
 
     %{
@@ -100,6 +100,28 @@ defmodule CinegraphWeb.SEO do
       json_ld: normalize_json_ld(assigns[:json_ld])
     }
   end
+
+  # Only canonicalize unfiltered hubs and their pagination. Filtered results
+  # may represent distinct content and should not all point to page one.
+  defp hub_canonical(%{request_path: path, query_params: params})
+       when path in ~w(/movies /people /lists /awards /algorithms /six-degrees) do
+    case Map.drop(params, ~w(utm_source utm_medium utm_campaign utm_content utm_term gclid)) do
+      params when map_size(params) == 0 ->
+        @site_url <> path
+
+      %{"page" => page} = params when map_size(params) == 1 and is_binary(page) ->
+        case Integer.parse(page) do
+          {1, ""} -> @site_url <> path
+          {n, ""} when n > 1 -> "#{@site_url}#{path}?page=#{n}"
+          _ -> nil
+        end
+
+      _ ->
+        nil
+    end
+  end
+
+  defp hub_canonical(_), do: nil
 
   defp first_present(assigns, keys) do
     Enum.find_value(keys, fn key -> present(assigns[key]) end)

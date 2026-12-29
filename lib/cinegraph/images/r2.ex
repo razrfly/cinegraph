@@ -255,31 +255,7 @@ defmodule Cinegraph.Images.R2 do
   defp ext_from_content_type("image/svg+xml"), do: "svg"
   defp ext_from_content_type(_), do: nil
 
-  defp aws_config do
-    cfg = config()
-
-    cond do
-      cfg[:account_id] in [nil, ""] ->
-        {:error, :not_configured}
-
-      cfg[:access_key_id] in [nil, ""] ->
-        {:error, :not_configured}
-
-      cfg[:secret_access_key] in [nil, ""] ->
-        {:error, :not_configured}
-
-      true ->
-        {:ok,
-         %{
-           access_key_id: cfg[:access_key_id],
-           secret_access_key: cfg[:secret_access_key],
-           region: "auto",
-           scheme: "https://",
-           host: "#{cfg[:account_id]}.r2.cloudflarestorage.com",
-           port: 443
-         }}
-    end
-  end
+  defp aws_config, do: Cinegraph.R2Config.aws_config()
 
   defp config, do: Application.get_env(:cinegraph, :r2, [])
 

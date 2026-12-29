@@ -249,6 +249,7 @@ config :cinegraph, Oban,
        # Generate sitemap daily at 2 AM UTC
        # Runs after most daily imports have completed
        {"0 2 * * *", Cinegraph.Workers.SitemapWorker},
+       {"15 6 * * *", Cinegraph.Workers.SitemapAuditWorker},
        # Backfill queue regulation - runs every 15 minutes to check queue health
        # Queues more movies if pending jobs fall below threshold (stateless approach)
        {"*/15 * * * *", Cinegraph.Workers.ScheduledBackfillWorker},

@@ -79,33 +79,11 @@ defmodule Mix.Tasks.Sitemap.Generate do
         Mix.shell().info("")
         Mix.shell().info("✓ Sitemap generated successfully!")
         Mix.shell().info("")
-        show_generated_files()
+        Mix.shell().info("Published /sitemap.xml")
 
       {:error, reason} ->
         Mix.shell().error("✗ Sitemap generation failed: #{inspect(reason)}")
         exit({:shutdown, 1})
-    end
-  end
-
-  defp show_generated_files do
-    sitemap_dir = Path.join([:code.priv_dir(:cinegraph), "static", "sitemaps"])
-
-    if File.exists?(sitemap_dir) do
-      files =
-        File.ls!(sitemap_dir)
-        |> Enum.filter(&String.ends_with?(&1, ".xml"))
-        |> Enum.sort()
-
-      Mix.shell().info("Generated files in #{sitemap_dir}:")
-
-      for file <- files do
-        path = Path.join(sitemap_dir, file)
-        stat = File.stat!(path)
-        size_kb = Float.round(stat.size / 1024, 1)
-        Mix.shell().info("  #{file} (#{size_kb} KB)")
-      end
-    else
-      Mix.shell().info("Sitemap directory not found: #{sitemap_dir}")
     end
   end
 end

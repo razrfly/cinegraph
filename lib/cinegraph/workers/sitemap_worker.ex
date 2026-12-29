@@ -36,13 +36,6 @@ defmodule Cinegraph.Workers.SitemapWorker do
 
     case Sitemap.generate_and_persist(opts) do
       :ok ->
-        counts = Sitemap.url_count()
-        Logger.info("Sitemap generation completed: #{counts.total} URLs indexed")
-        Logger.info("  - Static pages: #{counts.static}")
-        Logger.info("  - Movies: #{counts.movies}")
-        Logger.info("  - People: #{counts.people}")
-        Logger.info("  - Lists: #{counts.lists}")
-        Logger.info("  - Awards: #{counts.awards}")
         :ok
 
       {:error, reason} ->
